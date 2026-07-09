@@ -33,11 +33,15 @@ class FakeNewsDataLoader:
             return None
         
         print(f"Loading inference dataset from: {file_path}")
-        self.df = pd.read_csv(file_path)
+        self.validation_df = pd.read_csv(file_path)
         
-        print(f"inference dataset loaded successfully!")
-        print(f"Total samples: {len(self.validation_df)}")
-        print(f"Columns: {self.validation_df.columns.tolist()}")
+        if self.validation_df is not None:
+            print(f"inference dataset loaded successfully!")
+            print(f"Total samples: {len(self.validation_df)}")
+            print(f"Columns: {self.validation_df.columns.tolist()}")
+        else:
+            print("Validation data could not be loaded.")
+    
         return self.validation_df
     
     def create_full_text(self, df=None):
@@ -64,6 +68,8 @@ class FakeNewsDataLoader:
         return df
     
     def split_data(self, df=None, test_size=0.2, val_size=0.1):
+        if df is None:
+            df = self.df
         label_col = 'label' if 'label' in df.columns else df.columns[-1]
         print(f"Using '{label_col}' as label column")
         
@@ -113,13 +119,13 @@ class FakeNewsDataLoader:
                 return df[label_col].value_counts()
             
 def main(): # Load main data
-    loader = FakeNewsDataLoader(data_dir='../data')
-    df = loader.load_main_data()
+    loader = FakeNewsDataLoader(data_dir='data')
+    df = loader.load_main_data('data.csv')
     if df is not None:
-        df = loader.create_full_text()
-        print(f"loaded {len(df)} samples")
+        df = loader.create_full_text(df)
+        print(f"Loaded {len(df)} samples")
     X_train, X_val, X_test, y_train, y_val, y_test = loader.split_data()
-    val_df = loader.load_validation_data()
+    val_df = loader.load_validation_data('validation_data.csv')
     if val_df is not None:
         val_df = loader.create_full_text(val_df)
         print(f"Validation data: {len(val_df)} samples")

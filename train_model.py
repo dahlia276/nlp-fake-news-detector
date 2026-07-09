@@ -71,6 +71,11 @@ print(f"Test shape: {X_test_tfidf.shape}")
 os.makedirs('models', exist_ok=True)
 extractor.save_vectorizer('models/tfidf_vectorizer.pkl')
 
+print("\n📊 Training data class distribution:")
+print(y_train.value_counts())
+print(f"True News: {y_train.value_counts().get(0, 0)} ({y_train.value_counts().get(0, 0)/len(y_train)*100:.1f}%)")
+print(f"Fake News: {y_train.value_counts().get(1, 0)} ({y_train.value_counts().get(1, 0)/len(y_train)*100:.1f}%)")
+
 print("Training models...")
 models = [
     ('Logistic Regression', 'logistic_regression'),
@@ -181,22 +186,27 @@ print(f"- Model Comparison: outputs/model_comparison.png")
 print(f"- Confusion Matrix: outputs/confusion_matrix_best_model.png")
 print(f"Training complete!")
 
-
 # inference on validation data
 val_df = loader.load_validation_data('validation_data.csv')
 if val_df is not None:
+    if 'label' in val_df.columns:
+        val_df = val_df.drop(columns=['label'])
+    val_df = loader.create_full_text(val_df)
     val_df['text_processed'] = val_df['full_text'].apply(preprocessor.preprocess)
     X_val = tfidf_vectorizer.transform(val_df['text_processed'])
     y_val_pred = best_trainer.predict(X_val)
-    
+    print(f"Prediction distribution: {pd.Series(y_val_pred).value_counts()}")
+
     # add predictions to dataframe
     val_df['prediction'] = y_val_pred
     val_df['prediction_label'] = val_df['prediction'].map({0: 'True News', 1: 'Fake News'})
-    
-    print("Sample Predictions:")
-    for i in range(min(5, len(val_df))):
-        print(f"{i+1}. {val_df['full_text'].iloc[i][:100]}...")
-        print(f"{val_df['prediction_label'].iloc[i]}")
+    print("Random Sample Predictions:")
+    sample_indices = np.random.choice(len(val_df), min(5, len(val_df)), replace=False)
+    for i in sample_indices:
+        pred = val_df.loc[i, 'prediction']
+        label = 'True News' if pred == 0 else 'Fake News'
+        print(f"{i+1}. {val_df.loc[i, 'full_text'][:100]}")
+        print(f"Prediction: {pred} ({label})")
     
     # save predictions
     val_df.to_csv('outputs/validation_predictions.csv', index=False)
