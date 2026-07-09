@@ -27,7 +27,7 @@ class ModelTrainer:
                 **Kwargs # to support new unspecified params
             )
         elif self.model_type == 'naive_bayes':
-            self.model = MultinomialNB(**kwargs)
+            self.model = MultinomialNB(**Kwargs)
         elif self.model_type == 'svm':
             self.model = LinearSVC(
                 max_iter=2000,

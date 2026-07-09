@@ -76,7 +76,7 @@ class FeatureExtractor:
                 'feature_type': self.feature_type,
                 'max_features': self.max_features,
                 'ngram_range': self.ngram_range
-            })
+            }, f)
         print(f"Vectorizer saved to: {path}")
         
     def load_vectorizer(self, path='models/vectorizer.pkl'):
